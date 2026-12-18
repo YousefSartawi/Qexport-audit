@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="referrer" content="no-referrer">
+  <title>QExport Audit</title>
+  <link rel="icon" href="/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <a href="#main" class="skip">Skip to workspace</a>
+  <header class="top">
+    <div class="top-inside">
+      <a class="brand" href="#main" aria-label="QExport Audit workspace">
+        <img src="/mark.svg" alt="" width="37" height="37">
+        <span>QEXPORT<span class="brand-slash">/</span>AUDIT</span>
+      </a>
+      <span class="header-caption">QCODES ⇄ NETCDF <i>·</i> INTEGRITY BENCH</span>
+      <span class="local"><span aria-hidden="true"></span> LOCAL ONLY</span>
+    </div>
+  </header>
+  <main id="main" tabindex="-1" aria-busy="true">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow"><span></span> MEASUREMENT RECORD / 01</p>
+        <h1 id="hero-title">From sweep<br class="hero-break"> <em>to export.</em></h1>
+        <p>Verify that the NetCDF export kept the measurement values and physical coordinates recorded in your QCoDeS run.</p>
+        <a class="demo-jump" href="#demo-title">Start with a simulated run <span aria-hidden="true">↓</span></a>
+      </div>
+      <figure class="hero-figure">
+        <div class="bench-grid">
+          <svg class="schematic" viewBox="0 0 560 208" role="img" aria-labelledby="figure-title figure-desc">
+            <title id="figure-title">Comparison circuit</title>
+            <desc id="figure-desc">A native SQLite run and a NetCDF export line up in a comparator using the mapped physical coordinates. The comparator outputs only the declared comparison evidence. This drawing is schematic, not measurement data.</desc>
+            <path class="registration" d="M13 31V14h17M530 14h17v17M13 177v17h17m500 0h17v-17"/>
+            <path class="bench-guide" d="M29 104H530M282 30v148M90 60v90m385-90v90"/>
+            <text class="schematic-main" x="28" y="47">NATIVE RUN</text>
+            <text class="schematic-sub" x="28" y="65">SQLite · source</text>
+            <text class="schematic-main" x="28" y="150">EXPORT FILE</text>
+            <text class="schematic-sub" x="28" y="168">NetCDF · labeled</text>
+            <circle class="terminal terminal-source" cx="145" cy="60" r="5"/>
+            <circle class="terminal terminal-export" cx="145" cy="151" r="5"/>
+            <path class="trace source-trace" d="M150 60h34l14 14h38l29 29"/>
+            <path class="trace export-trace" d="M150 151h34l14-14h38l29-29"/>
+            <path class="compare-shape" d="m282 65 40 39-40 39-40-39z"/>
+            <text class="compare-glyph" x="282" y="114" text-anchor="middle">Δ</text>
+            <path class="trace output-trace" d="M322 104h46l12-12h30"/>
+            <circle class="terminal terminal-output" cx="414" cy="92" r="4.5"/>
+            <text class="schematic-main output-label" x="427" y="96">EVIDENCE</text>
+            <text class="schematic-sub" x="427" y="115">per series</text>
+            <text class="schematic-sub" x="282" y="168" text-anchor="middle">MAP COORDINATES</text>
+          </svg>
+        </div>
+        <figcaption><b>FIG. 01</b> Two data paths, one coordinate map. <span>SCHEMATIC · NO DATA</span></figcaption>
+      </figure>
+    </section>
+    <div id="boot" class="panel boot" role="status">Opening the local workspace…</div>
+    <div id="workspace" hidden>
+      <section class="results panel" id="results" hidden aria-labelledby="results-title">
+        <div class="section-head results-head"><div><p class="eyebrow">OUTPUT / AUDIT RECORD</p><h2 id="results-title" tabindex="-1">Audit results</h2><p id="result-context" class="muted"></p></div><button type="button" id="download" class="button secondary">Download JSON</button></div>
+        <div id="summary" class="summary" aria-label="Result counts"></div>
+        <div id="series-trace" class="series-trace"></div>
+        <div id="report-content" class="report-content"></div>
+      </section>
+      <div class="work-grid">
+        <section class="panel procedure" aria-labelledby="new-title">
+          <div class="section-head"><div><p class="eyebrow">INPUT / PROCEDURE</p><h2 id="new-title">Audit your files</h2><p class="muted">Supply both files and tell the auditor which fields correspond. Files are copied temporarily to the checker on this computer, then removed.</p></div></div>
+          <form id="audit-form" class="audit-form">
+            <fieldset><legend><span>01</span> Files &amp; run</legend>
+              <div class="field-grid">
+                <label for="db-file">QCoDeS database snapshot<input type="file" id="db-file" required><small>A closed, standalone SQLite copy. 64 MiB max.</small></label>
+                <label for="export-file">NetCDF export<input type="file" id="export-file" accept=".nc,.nc4,.cdf,.netcdf" required><small>Choose the original export to compare. 64 MiB max.</small></label>
+                <label for="run-id">Run ID<input id="run-id" type="number" min="1" step="1" required placeholder="e.g. 42" inputmode="numeric"><small>The numeric run ID in the database.</small></label>
+              </div>
+              <label for="snapshot" class="check"><input type="checkbox" id="snapshot" required><span>I confirm this is a closed standalone database snapshot, with no uncheckpointed WAL data.</span></label>
+            </fieldset>
+            <fieldset><legend><span>02</span> Expected mapping</legend>
+              <div class="map-options"><label for="contract-mode">Mapping method<select id="contract-mode"><option value="manual">Enter one series below</option><option value="json">Use a JSON mapping contract</option></select></label></div>
+              <div id="manual-mapping">
+                <p class="muted section-note">Enter exact parameter and variable names, including case. Pair every source setpoint with its expected export axis.</p>
+                <div class="field-grid">
+                  <label for="source-measurement">Source measurement<input id="source-measurement" type="text" maxlength="128" required placeholder="e.g. conductance" spellcheck="false"></label>
+                  <label for="export-measurement">Export measurement<input id="export-measurement" type="text" maxlength="128" required placeholder="e.g. conductance" spellcheck="false"></label>
+                </div>
+                <div id="axes"></div>
+                <button type="button" class="button quiet" id="add-axis">+ Add axis pair</button>
+              </div>
+              <div id="contract-mapping" hidden><label for="contract-file">JSON mapping contract<input type="file" id="contract-file" accept=".json,application/json"><small>Use a schema 1 contract for one or more series. The complete dashboard request allows up to 32 KiB of settings.</small></label></div>
+            </fieldset>
+            <fieldset><legend><span>03</span> Run comparison</legend>
+              <label for="details" class="check"><input type="checkbox" id="details"><span>Include example coordinate values in the report (may reveal private setpoints).</span></label>
+              <div class="form-actions"><button id="run-audit" type="submit" class="button primary">Run local audit <span aria-hidden="true">→</span></button><span class="muted" id="audit-progress" role="status"></span></div>
+              <p class="error" id="audit-error" role="alert" hidden></p>
+            </fieldset>
+          </form>
+        </section>
+        <aside class="side">
+          <section class="panel demo" aria-labelledby="demo-title">
+            <div class="section-head"><div><p class="eyebrow">TEST INPUT / SIMULATED</p><h2 id="demo-title" tabindex="-1">Try an example</h2><p class="muted">Run generated datasets through the same checker. No local files needed.</p></div></div>
+            <div class="side-body">
+              <label for="demo-case">Example case<select id="demo-case"><option value="correct">Correct export</option><option value="wrong" selected>Mislabeled export</option><option value="missing">Missing reading</option><option value="repeat">Repeated setpoints</option></select></label>
+              <button type="button" class="button secondary" id="run-demo">Run example <span aria-hidden="true">→</span></button>
+              <p class="error" id="demo-error" role="alert" hidden></p>
+              <p class="muted" id="demo-progress" role="status"></p>
+            </div>
+          </section>
+          <section class="panel guidance" aria-labelledby="read-title">
+            <div class="side-body"><p class="eyebrow">OUTPUT KEY</p><h2 id="read-title">Evidence, not guesses</h2>
+              <ul><li><b class="tone-pass">Passed</b><span>Evidence supports the expected match.</span></li><li><b class="tone-fail">Discrepancy</b><span>Evidence contradicts the expected mapping.</span></li><li><b class="tone-uncertain">Inconclusive</b><span>Evidence is missing or ambiguous. This is not a pass.</span></li></ul>
+            </div>
+          </section>
+        </aside>
+      </div>
+    </div>
+  </main>
+  <footer><span>QEXPORT / AUDIT</span><span>LOCAL FILES ONLY · NO HARDWARE ACCESS · NO ACCOUNT</span></footer>
+</body>
+</html>
