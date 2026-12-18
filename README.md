@@ -1,44 +1,48 @@
 # QExport Audit
 
-**Did the file you shared keep the measurements you actually recorded?**
+**Check a NetCDF export against the original QCoDeS measurements before you share it.**
 
-This prototype compares a local QCoDeS measurement run with its existing NetCDF export. It reads the native records independently of the converter being checked and matches observations by declared physical coordinates, not row order. It reports missing readings, changed values, unexpected coordinates, mismatched declared units, and cases it cannot verify. It never starts an instrument, writes to either input, or uploads data.
+An export can open and look right even when a reading is missing or tied to the wrong voltage. QExport Audit compares the exported file with the original QCoDeS SQLite run. It matches readings by physical coordinates instead of row order, and reports missing readings, changed values, or mismatched units. It leaves both files untouched and doesn't upload them.
 
-## Install
+[Download v0.3.0](https://github.com/YousefSartawi/Qexport-audit/releases/tag/v0.3.0) · [Try the demo](#try-the-demo) · [Check your own files](#check-your-own-files)
 
-Python 3.11+ is required. This build was tested on Linux with Python 3.12; Windows and macOS haven't been verified.
+![QExport Audit dashboard with a synthetic audit example](docs/screenshots/dashboard-desktop.png)
 
-From the extracted source folder:
+## Try the demo
 
-~~~sh
-python -m venv .venv
-python -m pip install .
-~~~
+You don't need lab files, an account, or an API key. You do need **Python 3.11 or newer**.
 
-Activate or select the virtual environment before installing and running. If you haven't activated it yet, skip the second command above and use the appropriate environment Python below. On Windows PowerShell, or if activation is unavailable, use its Python directly:
+1. From the [release page](https://github.com/YousefSartawi/Qexport-audit/releases/tag/v0.3.0), download `qexport_audit-0.3.0-py3-none-any.whl`.
+2. Open a terminal in the folder where you downloaded it. Install it and start the dashboard:
 
-~~~pwsh
-.\.venv\Scripts\python.exe -m pip install .
-.\.venv\Scripts\python.exe -m qexport_audit --help
-~~~
+   **Windows (PowerShell)**
 
-On macOS/Linux, use `.venv/bin/python`. The release wheel can be installed instead of the source; that install may fetch the documented reader dependencies from PyPI. **Auditing uses no provider account or network service.**
+   ~~~powershell
+   py -m pip install .\qexport_audit-0.3.0-py3-none-any.whl
+   py -m qexport_audit dashboard --open
+   ~~~
 
-## Open the dashboard
+   **Linux and macOS**
 
-After installation, run:
+   ~~~sh
+   python3 -m venv .venv
+   .venv/bin/python -m pip install ./qexport_audit-0.3.0-py3-none-any.whl
+   .venv/bin/python -m qexport_audit dashboard --open
+   ~~~
 
-~~~sh
-python -m qexport_audit dashboard --open
-~~~
+3. In the dashboard, select **Mislabeled export** and click **Run example**. It should flag four readings assigned to the wrong voltage. Try the correctly reordered example to see why a row-by-row comparison would give the wrong answer.
 
-If your browser doesn't open automatically, follow the private link printed in the terminal. To get a fresh link after reloading or closing the page, stop the command with Ctrl+C and start it again.
+If the browser doesn't open automatically, open the private link printed in the terminal. Keep the terminal running while you use the dashboard. Press **Ctrl+C** when you're done. Installation may download Python dependencies; audits do not need a network connection.
 
-1. Start with a **Demo**: a correctly reordered export, mislabeled readings, a missing point, or repeated coordinates with no repeat ID.
-2. To check your own files, select a **closed, standalone QCoDeS SQLite snapshot** and its NetCDF export, enter the run ID and match the measurement and physical axes. The manual form supports one series. Use **Use a JSON mapping contract** for multiple series, tolerances or subsets, within the dashboard's 32 KiB request-settings limit. The terminal also supports these contracts and larger settings.
-3. Run the audit and download the JSON result if needed. Coordinate examples are optional when you supply your own data.
+**Tested on Linux with Python 3.12.** Windows and macOS instructions are provided but haven't been verified on those platforms.
 
-The dashboard listens on this computer only. It copies selected files temporarily to the local checker and removes those copies when the request finishes (normal Ctrl+C waits for the active request to clean up). A forced process kill may leave temporary copies. It does not upload to a cloud service or change the originals. It cannot verify whether your selected source omitted a live SQLite journal; you must supply a finalized snapshot. Each file is limited to 64 MiB in the dashboard; use the terminal for larger local snapshots. No account or external web assets are used.
+## Check your own files
+
+1. Select a closed, standalone QCoDeS SQLite snapshot and its NetCDF export. Don't drop SQLite journal files to make a snapshot; use your lab's backup procedure.
+2. Enter the run ID. Map the reading and physical coordinates, such as `measured_current` to `current` and `bias_voltage` to `voltage`.
+3. Run the audit. It reports **match**, **discrepancy**, or **inconclusive** when it can't compare safely. You can download the report as JSON.
+
+The dashboard accepts files up to 64 MiB each and can map one series through the form. Use a JSON mapping contract for multiple series, tolerances, or intentional subsets, or the terminal for larger files. The dashboard uses temporary copies on your computer and removes them when the request finishes normally. The checker does not repair exports or verify the instrument itself.
 
 ## Audit one run from the terminal
 
@@ -81,7 +85,7 @@ Use `python -m qexport_audit` if the console command is not on PATH. Add `--form
 | 2 | Not enough comparable evidence to call a match. |
 | 3 | Unusable input or contract. CLI usage errors are handled by argparse. |
 
-## Try it without lab equipment
+## Run the sample data from the terminal
 
 The downloadable source bundle includes a ready-to-use `demo-data/` folder. Once installed, run a passing case and a bad export:
 
@@ -90,13 +94,13 @@ qexport-audit audit --db demo-data/runs.db --run-id 1 --export demo-data/correct
 qexport-audit audit --db demo-data/runs.db --run-id 1 --export demo-data/wrong_association.nc --contract demo-data/contract.json --show-details
 ~~~
 
-A second run (ID 2, `ambiguous_repeat.nc`) demonstrates an inconclusive match when repeats have no separate identifier. For a fresh checkout, or to regenerate the synthetic fixtures and run tests, install the development extra:
+A second run (ID 2, `ambiguous_repeat.nc`) demonstrates an inconclusive match when repeats have no separate identifier. To generate a separate set of synthetic fixtures and run the tests from a source checkout, install the development extra:
 
 ~~~sh
 python -m pip install ".[dev]"
-python examples/make_example.py ./demo-data
-python -m qexport_audit audit --db demo-data/runs.db --run-id 1 --export demo-data/correct_reordered.nc --contract demo-data/contract.json
-python -m qexport_audit audit --db demo-data/runs.db --run-id 1 --export demo-data/wrong_association.nc --contract demo-data/contract.json --show-details
+python examples/make_example.py ./generated-demo-data
+python -m qexport_audit audit --db generated-demo-data/runs.db --run-id 1 --export generated-demo-data/correct_reordered.nc --contract generated-demo-data/contract.json
+python -m qexport_audit audit --db generated-demo-data/runs.db --run-id 1 --export generated-demo-data/wrong_association.nc --contract generated-demo-data/contract.json --show-details
 python -m pytest -q
 ~~~
 
