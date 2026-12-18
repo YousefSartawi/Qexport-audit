@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "series": [
+    {
+      "source": "signal",
+      "export": "signal",
+      "coordinates": {
+        "voltage": "voltage"
+      }
+    }
+  ]
+}

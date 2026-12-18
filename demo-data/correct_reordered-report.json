@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "version": "0.1.0",
+  "status": "pass",
+  "run_id": 1,
+  "series": [
+    {
+      "source": "signal",
+      "export": "signal",
+      "coordinates": {
+        "voltage": "voltage"
+      },
+      "status": "pass",
+      "source_points": 5,
+      "excluded_source_points": 0,
+      "export_nonempty_points": 5,
+      "counts": {
+        "matched": 5
+      },
+      "unit_labels_checked": 2,
+      "run_identifier": "not_checked"
+    }
+  ],
+  "scope": "Only the series, coordinate labels and expected subset declared in the contract.",
+  "limits": [
+    "A successful match does not confirm what the instrument measured.",
+    "Missing unit labels on both sides are not checked.",
+    "No output here certifies variables outside the declared scope."
+  ]
+}
