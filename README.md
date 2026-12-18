@@ -8,6 +8,15 @@ An export can open and look right even when a reading is missing or tied to the 
 
 ![QExport Audit dashboard with a synthetic audit example](docs/screenshots/dashboard-desktop.png)
 
+## Windows quick start: no Python installation
+
+1. Download the [Windows x64 portable ZIP](https://github.com/YousefSartawi/Qexport-audit/releases/tag/v0.3.0-windows.1) on a 64-bit Intel or AMD Windows PC.
+2. In File Explorer, right-click the ZIP and choose **Extract All**.
+3. In the extracted folder, double-click **Open QExport Audit.cmd**. Keep the launcher window open while using the dashboard.
+4. Select **Mislabeled export** and click **Run example**. The demo should flag four readings assigned to the wrong voltage.
+
+The ZIP bundles Python and the reader dependencies. The launcher and demo were tested on one Windows PC; this does not cover all Windows versions or real lab datasets. Mac users should use the Terminal steps below.
+
 ## Try the demo
 
 You don't need lab files, an account, or an API key. You do need **Python 3.11 or newer**.
